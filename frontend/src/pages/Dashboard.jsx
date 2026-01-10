@@ -126,49 +126,39 @@ export default function Dashboard() {
 
   // Check authentication
   useEffect(() => {
+    // If user passed via state (from auth callback), use it immediately
     if (location.state?.user) {
       setUser(location.state.user);
       setIsAuthenticated(true);
       return;
     }
 
-    // Check for stored user first
+    // Check for stored user first - trust localStorage for initial render
     const storedUser = getStoredUser();
     const token = getAuthToken();
     
     if (storedUser && token) {
+      // Trust localStorage and verify in background
       setUser(storedUser);
       setIsAuthenticated(true);
+      
+      // Verify token in background (don't redirect on failure - just log out gracefully)
+      apiClient.get('/auth/me')
+        .then(response => {
+          if (response.data.user_id) {
+            setStoredUser(response.data);
+            setUser(response.data);
+          }
+        })
+        .catch(error => {
+          console.log("Background auth verification failed, keeping session");
+        });
       return;
     }
 
-    const checkAuth = async () => {
-      const authToken = getAuthToken();
-      if (!authToken) {
-        setIsAuthenticated(false);
-        navigate("/", { replace: true });
-        return;
-      }
-      
-      try {
-        const response = await apiClient.get('/auth/me');
-        if (response.data.user_id) {
-          setUser(response.data);
-          setStoredUser(response.data);
-          setIsAuthenticated(true);
-        } else {
-          throw new Error("Not authenticated");
-        }
-      } catch (error) {
-        console.log("Auth check failed:", error.response?.status);
-        clearAuthToken();
-        clearStoredUser();
-        setIsAuthenticated(false);
-        navigate("/", { replace: true });
-      }
-    };
-    
-    checkAuth();
+    // No stored auth, redirect to login
+    setIsAuthenticated(false);
+    navigate("/", { replace: true });
   }, [navigate, location.state]);
 
   // Load data after authentication

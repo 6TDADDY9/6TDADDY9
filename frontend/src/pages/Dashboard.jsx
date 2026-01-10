@@ -37,8 +37,14 @@ import {
   CheckCircle,
   List,
   SquaresFour,
-  CalendarBlank
+  CalendarBlank,
+  Export,
+  Check,
+  X,
+  NotePencil,
+  Trophy
 } from "@phosphor-icons/react";
+import { Textarea } from "@/components/ui/textarea";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;

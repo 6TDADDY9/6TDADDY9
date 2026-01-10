@@ -424,6 +424,25 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center gap-3">
+            {/* Export dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="gap-2 border-white/10 bg-transparent" data-testid="export-btn">
+                  <Export size={18} />
+                  Export
+                  <CaretDown size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#0A0A0A] border-white/10">
+                <DropdownMenuItem onClick={() => handleExport('csv')}>
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('json')}>
+                  Export as JSON
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {/* Platform filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

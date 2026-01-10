@@ -4,6 +4,10 @@ import axios from "axios";
 import { API } from "@/App";
 import { toast } from "sonner";
 
+// Auth storage helpers
+const setAuthToken = (token) => localStorage.setItem('session_token', token);
+const setStoredUser = (user) => localStorage.setItem('auth_user', JSON.stringify(user));
+
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -36,9 +40,23 @@ export default function AuthCallback() {
         );
 
         if (response.data.user_id) {
+          // Store auth data in localStorage for persistence
+          // The backend returns session_token in the response cookies
+          // We also need to get it from the session creation for localStorage
+          const sessionResponse = await axios.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            { headers: { "X-Session-ID": sessionId } }
+          );
+          
+          if (sessionResponse.data.session_token) {
+            setAuthToken(sessionResponse.data.session_token);
+          }
+          
+          setStoredUser(response.data);
+          
           toast.success(`Welcome, ${response.data.name}!`);
           // Clear the URL hash first
-          window.history.replaceState(null, '', window.location.pathname);
+          window.history.replaceState(null, '', '/dashboard');
           // Navigate to dashboard with user data to skip auth check
           navigate("/dashboard", { 
             replace: true,

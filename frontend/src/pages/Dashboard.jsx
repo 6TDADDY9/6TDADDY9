@@ -238,11 +238,13 @@ export default function Dashboard() {
 
   const handleLogout = async () => {
     try {
-      await axios.post(`${API}/auth/logout`, {}, { withCredentials: true });
-      navigate("/");
+      await apiClient.post('/auth/logout');
     } catch (error) {
-      navigate("/");
+      // Ignore errors
     }
+    clearAuthToken();
+    clearStoredUser();
+    navigate("/");
   };
 
   const handleViewEmail = async (email) => {

@@ -37,6 +37,8 @@ export default function AuthCallback() {
 
         if (response.data.user_id) {
           toast.success(`Welcome, ${response.data.name}!`);
+          // Clear the URL hash first
+          window.history.replaceState(null, '', window.location.pathname);
           // Navigate to dashboard with user data to skip auth check
           navigate("/dashboard", { 
             replace: true,

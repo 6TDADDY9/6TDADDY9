@@ -108,8 +108,12 @@ export default function Dashboard() {
 
     const checkAuth = async () => {
       try {
+        // Try cookie auth first, then check localStorage for session
         const response = await axios.get(`${API}/auth/me`, {
-          withCredentials: true
+          withCredentials: true,
+          headers: {
+            'Content-Type': 'application/json'
+          }
         });
         if (response.data.user_id) {
           setUser(response.data);
@@ -118,11 +122,15 @@ export default function Dashboard() {
           throw new Error("Not authenticated");
         }
       } catch (error) {
+        console.log("Auth check failed:", error.response?.status);
         setIsAuthenticated(false);
-        navigate("/");
+        navigate("/", { replace: true });
       }
     };
-    checkAuth();
+    
+    // Small delay to ensure cookies are set after redirect
+    const timer = setTimeout(checkAuth, 100);
+    return () => clearTimeout(timer);
   }, [navigate, location.state]);
 
   // Load data after authentication

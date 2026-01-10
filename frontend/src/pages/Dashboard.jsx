@@ -787,7 +787,7 @@ function StatCard({ icon, label, value, color }) {
   );
 }
 
-function EmailCard({ email, index, onClick }) {
+function EmailCard({ email, index, onClick, onToggleRecovered }) {
   const config = CATEGORY_CONFIG[email.category] || CATEGORY_CONFIG.other;
   const Icon = config.icon;
 
@@ -797,15 +797,22 @@ function EmailCard({ email, index, onClick }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
       onClick={onClick}
-      className="glass-card rounded-lg p-4 cursor-pointer hover:border-white/20 transition-all group"
+      className={`glass-card rounded-lg p-4 cursor-pointer hover:border-white/20 transition-all group ${
+        email.is_recovered ? 'border-[#00FF94]/30 bg-[#00FF94]/5' : ''
+      }`}
       data-testid={`email-card-${email.email_id}`}
     >
       <div className="flex items-start gap-4">
         <div 
-          className="p-2.5 rounded-lg shrink-0"
+          className="p-2.5 rounded-lg shrink-0 relative"
           style={{ backgroundColor: `${config.color}15` }}
         >
           <Icon size={20} weight="duotone" style={{ color: config.color }} />
+          {email.is_recovered && (
+            <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#00FF94] rounded-full flex items-center justify-center">
+              <Check size={10} weight="bold" className="text-black" />
+            </div>
+          )}
         </div>
         
         <div className="flex-1 min-w-0">
@@ -814,18 +821,36 @@ function EmailCard({ email, index, onClick }) {
               {email.platform || email.sender}
             </span>
             <CategoryBadge category={email.category} small />
+            {email.is_recovered && (
+              <span className="text-xs px-2 py-0.5 rounded bg-[#00FF94]/20 text-[#00FF94]">
+                Recovered
+              </span>
+            )}
           </div>
           <p className="text-sm text-white/90 truncate mb-1">{email.subject}</p>
           <p className="text-xs text-[#A1A1AA] truncate">{email.snippet}</p>
         </div>
 
-        <div className="text-right shrink-0">
+        <div className="text-right shrink-0 flex flex-col items-end gap-2">
           <p className="text-xs text-[#A1A1AA] font-mono">
             {new Date(email.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })}
           </p>
-          {email.ai_summary && (
-            <Robot size={14} className="text-[#00FF94] mt-2 ml-auto" />
-          )}
+          <div className="flex items-center gap-2">
+            {email.ai_summary && (
+              <Robot size={14} className="text-[#00FF94]" />
+            )}
+            <button
+              onClick={onToggleRecovered}
+              className={`p-1.5 rounded transition-all opacity-0 group-hover:opacity-100 ${
+                email.is_recovered 
+                  ? 'bg-[#00FF94]/20 text-[#00FF94]' 
+                  : 'bg-white/10 text-white/60 hover:text-white'
+              }`}
+              title={email.is_recovered ? "Unmark as recovered" : "Mark as recovered"}
+            >
+              {email.is_recovered ? <CheckCircle size={16} weight="fill" /> : <Check size={16} />}
+            </button>
+          </div>
         </div>
       </div>
     </motion.div>

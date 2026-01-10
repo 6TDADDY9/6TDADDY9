@@ -704,6 +704,30 @@ export default function Dashboard() {
                   </p>
                 )}
               </div>
+
+              {/* Recovery Actions */}
+              <div className="flex items-center gap-3 pt-2">
+                <Button
+                  data-testid="toggle-recovered-btn"
+                  onClick={() => handleToggleRecovered(selectedEmail)}
+                  className={selectedEmail.is_recovered 
+                    ? "bg-[#00FF94]/20 text-[#00FF94] hover:bg-[#00FF94]/30 border border-[#00FF94]/30" 
+                    : "bg-white/10 hover:bg-white/20 border border-white/20"
+                  }
+                >
+                  {selectedEmail.is_recovered ? (
+                    <>
+                      <CheckCircle size={18} weight="fill" className="mr-2" />
+                      Recovered!
+                    </>
+                  ) : (
+                    <>
+                      <Check size={18} className="mr-2" />
+                      Mark as Recovered
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>

@@ -1,0 +1,152 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "CryptoRecoveryAgent",
+      "persona": "The Digital Forensic Lab",
+      "vibe": "Professional, High-Tech, Secure, Illuminating",
+      "archetype": "Electric & Neon (Archetype 2) - Grounded with Forensic Precision"
+    },
+    "typography": {
+      "headings": {
+        "font_family": "Azeret Mono, monospace",
+        "weights": ["400", "600", "800"],
+        "usage": "All section titles, hero text, data values"
+      },
+      "body": {
+        "font_family": "IBM Plex Sans, sans-serif",
+        "weights": ["300", "400", "500"],
+        "usage": "Paragraphs, labels, UI elements"
+      },
+      "rules": [
+        "Headings > 32px must use tracking-tight",
+        "Overlines must be uppercase + tracking-[0.2em]",
+        "Use font-light for large display text to add elegance"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "background": "#050505",
+        "surface": "#0A0A0A",
+        "surface_highlight": "#121212",
+        "primary": "#00FF94",
+        "primary_foreground": "#000000",
+        "secondary": "#6E56CF",
+        "secondary_foreground": "#FFFFFF",
+        "accent": "#FFB000",
+        "text_main": "#EDEDED",
+        "text_muted": "#A1A1AA",
+        "border": "#27272A"
+      },
+      "gradients": {
+        "hero_glow": "radial-gradient(circle at center, rgba(0, 255, 148, 0.15) 0%, rgba(5, 5, 5, 0) 70%)",
+        "card_border": "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%)"
+      },
+      "rules": [
+        "Never use pure black (#000000) for backgrounds, use #050505",
+        "Text must meet APCA contrast standards",
+        "Use 'Electric Green' (#00FF94) ONLY for success/recovery actions",
+        "Use 'Electric Purple' (#6E56CF) for NFT related elements"
+      ]
+    },
+    "layout": {
+      "spacing_scale": "Generous (2x standard)",
+      "grid_system": {
+        "marketing": "Tetris Grid (Mode A) - Asymmetrical, Artful",
+        "dashboard": "Control Room Grid (Mode B) - Dense, Data-Correlated"
+      },
+      "container_rules": [
+        "Containers with borders must have internal padding (p-6 or p-8)",
+        "Mobile-first: Start with grid-cols-1",
+        "Dashboard widgets must use h-full to stretch"
+      ]
+    },
+    "components": {
+      "cards": {
+        "style": "Glassmorphism (Crystal Variant)",
+        "properties": "bg-black/60 backdrop-blur-xl border border-white/10 shadow-sm"
+      },
+      "buttons": {
+        "primary": "Sharp edges, solid Electric Green, text-black, hover:opacity-90",
+        "secondary": "Outline, border-white/20, text-white, hover:bg-white/10"
+      },
+      "inputs": {
+        "style": "Retro-Futurism (Terminal Look)",
+        "properties": "bg-black border border-white/20 focus:border-primary/50 font-mono"
+      },
+      "visual_enhancers": [
+        "Tracing Beam borders for active cards",
+        "Scanline overlay (opacity 0.02) for dashboard background",
+        "Noise texture on solid backgrounds"
+      ]
+    },
+    "motion": {
+      "transitions": "transform 0.2s ease, opacity 0.2s ease",
+      "entrance": "Staggered fade-in-up for list items",
+      "special_effects": [
+        "Typing effect for AI summaries",
+        "Glitch effect on hover for 'Recover' buttons"
+      ]
+    }
+  },
+  "assets": {
+    "fonts": [
+      "https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;600;800&family=IBM+Plex+Sans:wght@300;400;500;700&display=swap"
+    ],
+    "icons": {
+      "library": "phosphor-icons/react",
+      "style": "duotone",
+      "installation": "yarn add @phosphor-icons/react"
+    },
+    "images": {
+      "hero_background": {
+        "url": "https://images.unsplash.com/photo-1762279389006-43963a0cee55?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Abstract digital network data flow",
+        "usage": "Landing page hero background with overlay"
+      },
+      "crypto_accent": {
+        "url": "https://images.unsplash.com/photo-1732111816779-aeec50f788ba?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Bitcoin logo on black",
+        "usage": "Decorative element in 'Mining' section"
+      },
+      "nft_accent": {
+        "url": "https://images.unsplash.com/photo-1642413598014-7742a18e85aa?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Crypto coins emerging",
+        "usage": "Decorative element in 'NFT' section"
+      },
+      "google_logo": {
+        "url": "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Google Neon Logo",
+        "usage": "Login button or Auth section"
+      }
+    }
+  },
+  "pages": {
+    "landing": {
+      "structure": "Hero (Value Prop + Login) -> Features Grid (Tetris) -> Trust Indicators",
+      "key_components": ["GoogleLoginButton", "FeatureCard", "StatsTicker"]
+    },
+    "dashboard": {
+      "structure": "Sidebar (Nav) + Topbar (Search/Filter) + Main Content (Control Room Grid)",
+      "views": ["Overview", "Mining", "NFTs", "Exchanges", "Timeline"],
+      "key_components": ["StatCard", "EmailList", "AccountTimeline", "AISummaryModal"]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Implement the 'Dark Mode' class strategy in Tailwind config immediately.",
+    "Install 'Azeret Mono' and 'IBM Plex Sans' via Google Fonts in index.html.",
+    "Use 'sonner' for all toast notifications.",
+    "Create a 'Layout' component that handles the Sidebar/Topbar structure for the dashboard.",
+    "Use 'framer-motion' for all entrance animations.",
+    "Ensure all text colors have sufficient contrast against the #050505 background.",
+    "For the 'Email List', use a dense, table-like layout with monospace fonts for dates and hashes.",
+    "The 'AI Summary' should look like a terminal log or a typed report."
+  ],
+  "universal_guidelines": [
+    "Do not use generic centered layouts.",
+    "Create depth through layered design elements (z-index).",
+    "Use glass-morphism effects with backdrop filters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Add data-testid to all interactive elements."
+  ]
+}

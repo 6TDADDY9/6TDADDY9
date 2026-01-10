@@ -1,0 +1,66 @@
+import { useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
+import { API } from "@/App";
+import { toast } from "sonner";
+
+// REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+export default function AuthCallback() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hasProcessed = useRef(false);
+
+  useEffect(() => {
+    // Use useRef to prevent double processing in StrictMode
+    if (hasProcessed.current) return;
+    hasProcessed.current = true;
+
+    const processAuth = async () => {
+      try {
+        // Extract session_id from URL fragment
+        const hash = window.location.hash;
+        const params = new URLSearchParams(hash.substring(1));
+        const sessionId = params.get("session_id");
+
+        if (!sessionId) {
+          toast.error("Authentication failed: No session ID");
+          navigate("/");
+          return;
+        }
+
+        // Exchange session_id for session_token
+        const response = await axios.post(
+          `${API}/auth/session`,
+          { session_id: sessionId },
+          { withCredentials: true }
+        );
+
+        if (response.data.user_id) {
+          toast.success(`Welcome, ${response.data.name}!`);
+          // Navigate to dashboard with user data to skip auth check
+          navigate("/dashboard", { 
+            replace: true,
+            state: { user: response.data }
+          });
+        } else {
+          throw new Error("Invalid response");
+        }
+      } catch (error) {
+        console.error("Auth callback error:", error);
+        toast.error("Authentication failed. Please try again.");
+        navigate("/");
+      }
+    };
+
+    processAuth();
+  }, [navigate]);
+
+  return (
+    <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+      <div className="text-center space-y-4">
+        <div className="w-12 h-12 border-2 border-[#00FF94] border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-[#A1A1AA] font-mono">Completing authentication...</p>
+      </div>
+    </div>
+  );
+}

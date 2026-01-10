@@ -41,6 +41,30 @@ import {
   CalendarBlank
 } from "@phosphor-icons/react";
 
+// Helper to get auth token from localStorage
+const getAuthToken = () => localStorage.getItem('session_token');
+const setAuthToken = (token) => localStorage.setItem('session_token', token);
+const clearAuthToken = () => localStorage.removeItem('session_token');
+const getStoredUser = () => {
+  const user = localStorage.getItem('auth_user');
+  return user ? JSON.parse(user) : null;
+};
+const setStoredUser = (user) => localStorage.setItem('auth_user', JSON.stringify(user));
+const clearStoredUser = () => localStorage.removeItem('auth_user');
+
+// Create axios instance with auth header
+const apiClient = axios.create({
+  baseURL: API,
+});
+
+apiClient.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 const CATEGORY_CONFIG = {
   mining: { 
     icon: CurrencyBtc, 

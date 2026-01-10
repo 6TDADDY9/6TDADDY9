@@ -209,12 +209,12 @@ export default function Dashboard() {
   const handleStartScan = async () => {
     try {
       setIsScanning(true);
-      const response = await axios.post(`${API}/scan/start`, {}, { withCredentials: true });
+      const response = await apiClient.post('/scan/start');
       toast.success("Scan started! This may take a few moments...");
       
       // Poll for scan status
       const pollScan = async () => {
-        const statusRes = await axios.get(`${API}/scan/status/${response.data.scan_id}`, { withCredentials: true });
+        const statusRes = await apiClient.get(`/scan/status/${response.data.scan_id}`);
         setScanStatus(statusRes.data);
         
         if (statusRes.data.status === "scanning") {

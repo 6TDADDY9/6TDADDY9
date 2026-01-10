@@ -14,11 +14,12 @@ Build an agent that can scan Gmail account (247itsabeautifulday@gmail.com) and f
 3. **Email Categorization** - Sort by Mining, NFT, Exchange, Wallet categories
 4. **AI Summaries** - GPT-powered analysis to extract account info
 5. **Dashboard Views** - Overview, category views, timeline view
-6. **Secure Auth** - Emergent Google OAuth for Gmail access
+6. **Recovery Tracking** - Mark accounts as recovered and track progress
+7. **Export** - CSV and JSON export for backup
 
 ## Technical Architecture
 - **Backend**: FastAPI + MongoDB + Emergent LLM Integration
-- **Frontend**: React + Tailwind CSS + Shadcn UI
+- **Frontend**: React + Tailwind CSS + Shadcn UI + Framer Motion
 - **Auth**: Emergent Google OAuth with session tokens
 - **AI**: OpenAI GPT-5.2 via Emergent Universal Key
 
@@ -32,6 +33,9 @@ Build an agent that can scan Gmail account (247itsabeautifulday@gmail.com) and f
 - [x] Timeline view showing emails by month
 - [x] AI summary generation using Emergent LLM key
 - [x] Email detail modal with AI analysis
+- [x] **Recovery Progress Tracker** - Track which accounts you've recovered
+- [x] **Export to CSV/JSON** - Download your recovery list
+- [x] Mark as Recovered feature with visual indicators
 - [x] Auth persistence via localStorage
 - [x] Logout functionality
 
@@ -44,11 +48,9 @@ Build an agent that can scan Gmail account (247itsabeautifulday@gmail.com) and f
 ### P0 - Critical (Next Phase)
 - [ ] Real Gmail API integration with Google OAuth scopes
 - [ ] Parse actual email bodies for wallet addresses and account IDs
-- [ ] Export functionality to save recovery list
 
 ### P1 - Important
 - [ ] Search/filter by keyword
-- [ ] Mark emails as "account recovered" 
 - [ ] Notes feature per email
 - [ ] Platform-specific recovery guides
 
@@ -59,7 +61,7 @@ Build an agent that can scan Gmail account (247itsabeautifulday@gmail.com) and f
 - [ ] Mobile responsive optimization
 
 ## Next Action Items
-1. Connect real Gmail API for actual email scanning
-2. Implement email content parsing for addresses extraction
-3. Add export to CSV/PDF functionality
-4. Create platform-specific recovery guides
+1. Sign in with your Google account to enable real Gmail scanning
+2. Use "Scan Gmail" to find all your crypto-related emails
+3. Mark recovered accounts to track your progress
+4. Export your recovery list as CSV for backup

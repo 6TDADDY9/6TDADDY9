@@ -516,32 +516,67 @@ export default function Dashboard() {
 
             {/* Overview stats */}
             {currentView === "overview" && stats && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <StatCard
-                  icon={<CurrencyBtc size={24} weight="duotone" />}
-                  label="Mining"
-                  value={stats.categories.mining}
-                  color="#00FF94"
-                />
-                <StatCard
-                  icon={<Images size={24} weight="duotone" />}
-                  label="NFTs"
-                  value={stats.categories.nft}
-                  color="#6E56CF"
-                />
-                <StatCard
-                  icon={<Wallet size={24} weight="duotone" />}
-                  label="Exchanges"
-                  value={stats.categories.exchange}
-                  color="#FFB000"
-                />
-                <StatCard
-                  icon={<Shield size={24} weight="duotone" />}
-                  label="Wallets"
-                  value={stats.categories.wallet}
-                  color="#3B82F6"
-                />
-              </div>
+              <>
+                {/* Recovery Progress Card */}
+                {stats.total_emails > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="glass-card rounded-xl p-6 mb-6"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-3 rounded-lg bg-[#FFB000]/15">
+                          <Trophy size={24} weight="duotone" className="text-[#FFB000]" />
+                        </div>
+                        <div>
+                          <h3 className="font-mono font-semibold">Recovery Progress</h3>
+                          <p className="text-sm text-[#A1A1AA]">Track your account recovery journey</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-3xl font-mono font-bold text-[#00FF94]">{stats.recovery_percentage}%</p>
+                        <p className="text-sm text-[#A1A1AA]">{stats.recovered_count} of {stats.total_emails} recovered</p>
+                      </div>
+                    </div>
+                    <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        animate={{ width: `${stats.recovery_percentage}%` }}
+                        transition={{ duration: 0.5, ease: "easeOut" }}
+                        className="h-full bg-gradient-to-r from-[#00FF94] to-[#FFB000] rounded-full"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                  <StatCard
+                    icon={<CurrencyBtc size={24} weight="duotone" />}
+                    label="Mining"
+                    value={stats.categories.mining}
+                    color="#00FF94"
+                  />
+                  <StatCard
+                    icon={<Images size={24} weight="duotone" />}
+                    label="NFTs"
+                    value={stats.categories.nft}
+                    color="#6E56CF"
+                  />
+                  <StatCard
+                    icon={<Wallet size={24} weight="duotone" />}
+                    label="Exchanges"
+                    value={stats.categories.exchange}
+                    color="#FFB000"
+                  />
+                  <StatCard
+                    icon={<Shield size={24} weight="duotone" />}
+                    label="Wallets"
+                    value={stats.categories.wallet}
+                    color="#3B82F6"
+                  />
+                </div>
+              </>
             )}
 
             {/* Platform summary */}

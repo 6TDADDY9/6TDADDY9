@@ -189,11 +189,11 @@ export default function Dashboard() {
   const loadData = async () => {
     try {
       const [emailsRes, statsRes, platformsRes, timelineRes, scanRes] = await Promise.all([
-        axios.get(`${API}/emails`, { withCredentials: true }),
-        axios.get(`${API}/stats`, { withCredentials: true }),
-        axios.get(`${API}/platforms`, { withCredentials: true }),
-        axios.get(`${API}/timeline`, { withCredentials: true }),
-        axios.get(`${API}/scan/latest`, { withCredentials: true })
+        apiClient.get('/emails'),
+        apiClient.get('/stats'),
+        apiClient.get('/platforms'),
+        apiClient.get('/timeline'),
+        apiClient.get('/scan/latest')
       ]);
       
       setEmails(emailsRes.data);

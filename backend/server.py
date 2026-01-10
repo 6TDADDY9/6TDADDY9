@@ -755,7 +755,7 @@ async def export_json(user: User = Depends(get_current_user)):
         content=json.dumps(export_data, indent=2, default=str),
         media_type="application/json",
         headers={"Content-Disposition": "attachment; filename=crypto_recovery_export.json"}
-    }
+    )
 
 # ==================== ROOT ENDPOINT ====================
 

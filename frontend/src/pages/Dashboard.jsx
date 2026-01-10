@@ -254,11 +254,7 @@ export default function Dashboard() {
     if (!email.ai_summary) {
       setIsLoadingSummary(true);
       try {
-        const response = await axios.post(
-          `${API}/emails/${email.email_id}/summarize`,
-          {},
-          { withCredentials: true }
-        );
+        const response = await apiClient.post(`/emails/${email.email_id}/summarize`);
         setSelectedEmail({ ...email, ai_summary: response.data.summary });
         // Update in emails list
         setEmails(prev => prev.map(e => 

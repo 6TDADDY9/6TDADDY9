@@ -130,31 +130,43 @@ export default function Dashboard() {
       return;
     }
 
+    // Check for stored user first
+    const storedUser = getStoredUser();
+    const token = getAuthToken();
+    
+    if (storedUser && token) {
+      setUser(storedUser);
+      setIsAuthenticated(true);
+      return;
+    }
+
     const checkAuth = async () => {
+      const authToken = getAuthToken();
+      if (!authToken) {
+        setIsAuthenticated(false);
+        navigate("/", { replace: true });
+        return;
+      }
+      
       try {
-        // Try cookie auth first, then check localStorage for session
-        const response = await axios.get(`${API}/auth/me`, {
-          withCredentials: true,
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
+        const response = await apiClient.get('/auth/me');
         if (response.data.user_id) {
           setUser(response.data);
+          setStoredUser(response.data);
           setIsAuthenticated(true);
         } else {
           throw new Error("Not authenticated");
         }
       } catch (error) {
         console.log("Auth check failed:", error.response?.status);
+        clearAuthToken();
+        clearStoredUser();
         setIsAuthenticated(false);
         navigate("/", { replace: true });
       }
     };
     
-    // Small delay to ensure cookies are set after redirect
-    const timer = setTimeout(checkAuth, 100);
-    return () => clearTimeout(timer);
+    checkAuth();
   }, [navigate, location.state]);
 
   // Load data after authentication

@@ -266,6 +266,41 @@ export default function Dashboard() {
     }
   };
 
+  const handleToggleRecovered = async (email, e) => {
+    e?.stopPropagation();
+    try {
+      const endpoint = email.is_recovered 
+        ? `/emails/${email.email_id}/unmark-recover`
+        : `/emails/${email.email_id}/recover`;
+      
+      await apiClient.post(endpoint);
+      
+      // Update local state
+      const updatedEmail = { ...email, is_recovered: !email.is_recovered };
+      setEmails(prev => prev.map(e => 
+        e.email_id === email.email_id ? updatedEmail : e
+      ));
+      if (selectedEmail?.email_id === email.email_id) {
+        setSelectedEmail(updatedEmail);
+      }
+      
+      toast.success(email.is_recovered ? "Unmarked as recovered" : "Marked as recovered! 🎉");
+      loadData(); // Refresh stats
+    } catch (error) {
+      toast.error("Failed to update recovery status");
+    }
+  };
+
+  const handleExport = async (format) => {
+    try {
+      const token = getAuthToken();
+      window.open(`${API}/export/${format}?token=${token}`, '_blank');
+      toast.success(`Exporting as ${format.toUpperCase()}...`);
+    } catch (error) {
+      toast.error("Export failed");
+    }
+  };
+
   const filteredEmails = emails.filter(email => {
     if (selectedCategory !== "all" && email.category !== selectedCategory) return false;
     if (selectedPlatform && email.platform !== selectedPlatform) return false;

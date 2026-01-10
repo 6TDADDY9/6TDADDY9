@@ -647,13 +647,14 @@ async def root():
 # Include router
 app.include_router(api_router)
 
-# CORS middleware
+# CORS middleware - must be before routes
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
     allow_origins=["*"],
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 @app.on_event("shutdown")

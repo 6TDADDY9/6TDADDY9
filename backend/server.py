@@ -489,6 +489,7 @@ async def get_latest_scan(user: User = Depends(get_current_user)):
 async def get_emails(
     category: Optional[str] = None,
     platform: Optional[str] = None,
+    recovered: Optional[bool] = None,
     user: User = Depends(get_current_user)
 ):
     """Get crypto emails for user with optional filters"""
@@ -498,6 +499,8 @@ async def get_emails(
         query["category"] = category
     if platform:
         query["platform"] = platform
+    if recovered is not None:
+        query["is_recovered"] = recovered
     
     emails = await db.crypto_emails.find(query, {"_id": 0}).sort("date", -1).to_list(500)
     return emails
@@ -567,6 +570,48 @@ Provide:
         # Fallback summary
         fallback_summary = f"Email from {email_doc['platform'] or email_doc['sender']} ({email_doc['category']}): {email_doc['snippet']}"
         return {"email_id": email_id, "summary": fallback_summary}
+
+@api_router.post("/emails/{email_id}/recover")
+async def mark_as_recovered(email_id: str, user: User = Depends(get_current_user)):
+    """Mark an email/account as recovered"""
+    result = await db.crypto_emails.update_one(
+        {"email_id": email_id, "user_id": user.user_id},
+        {"$set": {"is_recovered": True, "recovered_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Email not found")
+    
+    return {"email_id": email_id, "is_recovered": True}
+
+@api_router.post("/emails/{email_id}/unmark-recover")
+async def unmark_as_recovered(email_id: str, user: User = Depends(get_current_user)):
+    """Unmark an email/account as recovered"""
+    result = await db.crypto_emails.update_one(
+        {"email_id": email_id, "user_id": user.user_id},
+        {"$set": {"is_recovered": False, "recovered_at": None}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Email not found")
+    
+    return {"email_id": email_id, "is_recovered": False}
+
+@api_router.post("/emails/{email_id}/notes")
+async def add_note(email_id: str, request: Request, user: User = Depends(get_current_user)):
+    """Add a note to an email"""
+    data = await request.json()
+    note = data.get("note", "")
+    
+    result = await db.crypto_emails.update_one(
+        {"email_id": email_id, "user_id": user.user_id},
+        {"$set": {"user_notes": note}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Email not found")
+    
+    return {"email_id": email_id, "note": note}
 
 # ==================== STATS ENDPOINTS ====================
 

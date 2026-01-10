@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import { API } from "@/App";
 import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 // Auth storage helpers
 const setAuthToken = (token) => localStorage.setItem('session_token', token);
@@ -32,7 +34,20 @@ export default function AuthCallback() {
           return;
         }
 
-        // Exchange session_id for session_token
+        // First, get user data from Emergent auth
+        const sessionResponse = await axios.get(
+          "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+          { headers: { "X-Session-ID": sessionId } }
+        );
+        
+        if (!sessionResponse.data.session_token) {
+          throw new Error("No session token received");
+        }
+        
+        // Store the session token from Emergent auth
+        setAuthToken(sessionResponse.data.session_token);
+
+        // Exchange session_id for session on our backend
         const response = await axios.post(
           `${API}/auth/session`,
           { session_id: sessionId },
@@ -40,18 +55,6 @@ export default function AuthCallback() {
         );
 
         if (response.data.user_id) {
-          // Store auth data in localStorage for persistence
-          // The backend returns session_token in the response cookies
-          // We also need to get it from the session creation for localStorage
-          const sessionResponse = await axios.get(
-            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
-            { headers: { "X-Session-ID": sessionId } }
-          );
-          
-          if (sessionResponse.data.session_token) {
-            setAuthToken(sessionResponse.data.session_token);
-          }
-          
           setStoredUser(response.data);
           
           toast.success(`Welcome, ${response.data.name}!`);

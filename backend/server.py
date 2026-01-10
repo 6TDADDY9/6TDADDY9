@@ -647,11 +647,21 @@ async def root():
 # Include router
 app.include_router(api_router)
 
+# Get allowed origins from environment
+allowed_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
+if '*' in allowed_origins:
+    # For development, allow all emergentagent.com subdomains
+    allowed_origins = [
+        "https://wallet-recovery-37.preview.emergentagent.com",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+    ]
+
 # CORS middleware - must be before routes
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
     expose_headers=["*"],

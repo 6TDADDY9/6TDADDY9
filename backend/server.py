@@ -638,10 +638,14 @@ async def get_stats(user: User = Depends(get_current_user)):
     async for doc in db.crypto_emails.aggregate(platform_pipeline):
         platform_counts[doc["_id"]] = doc["count"]
     
+    # Count recovered
+    recovered_count = await db.crypto_emails.count_documents({"user_id": user.user_id, "is_recovered": True})
     total_emails = sum(category_counts.values())
     
     return {
         "total_emails": total_emails,
+        "recovered_count": recovered_count,
+        "recovery_percentage": round((recovered_count / total_emails * 100) if total_emails > 0 else 0, 1),
         "by_category": category_counts,
         "by_platform": platform_counts,
         "categories": {
@@ -682,6 +686,76 @@ async def get_timeline(user: User = Depends(get_current_user)):
                 pass
     
     return timeline
+
+# ==================== EXPORT ENDPOINTS ====================
+
+@api_router.get("/export/csv")
+async def export_csv(user: User = Depends(get_current_user)):
+    """Export emails as CSV"""
+    import csv
+    import io
+    
+    emails = await db.crypto_emails.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("date", -1).to_list(500)
+    
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Header
+    writer.writerow([
+        "Platform", "Category", "Subject", "Sender", "Email", "Date", 
+        "Recovered", "Notes", "AI Summary"
+    ])
+    
+    # Data rows
+    for email in emails:
+        writer.writerow([
+            email.get("platform", ""),
+            email.get("category", ""),
+            email.get("subject", ""),
+            email.get("sender", ""),
+            email.get("sender_email", ""),
+            email.get("date", ""),
+            "Yes" if email.get("is_recovered") else "No",
+            email.get("user_notes", ""),
+            (email.get("ai_summary", "") or "")[:200]  # Truncate summary
+        ])
+    
+    csv_content = output.getvalue()
+    
+    from fastapi.responses import Response
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=crypto_recovery_export.csv"}
+    )
+
+@api_router.get("/export/json")
+async def export_json(user: User = Depends(get_current_user)):
+    """Export emails as JSON"""
+    emails = await db.crypto_emails.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("date", -1).to_list(500)
+    
+    stats = await get_stats(user)
+    
+    export_data = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "user_email": user.email,
+        "stats": stats,
+        "emails": emails
+    }
+    
+    import json
+    from fastapi.responses import Response
+    return Response(
+        content=json.dumps(export_data, indent=2, default=str),
+        media_type="application/json",
+        headers={"Content-Disposition": "attachment; filename=crypto_recovery_export.json"}
+    }
 
 # ==================== ROOT ENDPOINT ====================
 

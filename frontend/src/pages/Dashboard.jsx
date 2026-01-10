@@ -629,6 +629,7 @@ export default function Dashboard() {
                         email={email} 
                         index={index}
                         onClick={() => handleViewEmail(email)}
+                        onToggleRecovered={(e) => handleToggleRecovered(email, e)}
                       />
                     ))}
                   </div>

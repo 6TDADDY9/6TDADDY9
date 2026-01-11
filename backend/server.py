@@ -766,15 +766,13 @@ async def root():
 # Include router
 app.include_router(api_router)
 
-# Get allowed origins from environment
-allowed_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
-if '*' in allowed_origins:
-    # For development, allow all emergentagent.com subdomains
-    allowed_origins = [
-        "https://wallet-recovery-37.preview.emergentagent.com",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000"
-    ]
+# Get allowed origins from environment - support wildcard for all origins
+cors_origins_env = os.environ.get('CORS_ORIGINS', '*')
+if cors_origins_env == '*':
+    # Allow all origins when wildcard is set
+    allowed_origins = ["*"]
+else:
+    allowed_origins = cors_origins_env.split(',')
 
 # CORS middleware - must be before routes
 app.add_middleware(
